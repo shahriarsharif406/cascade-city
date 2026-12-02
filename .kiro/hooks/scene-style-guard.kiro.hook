@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Scene/UI: palette and overlay guard",
+  "description": "On scene/UI/style edits, review against design-style.md: bright palette, no dark navy, small overlays that never cover the 3D city, well-formed geometry.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/scene/**/*.ts", "src/ui/**/*.ts", "src/styles/**/*.css", "index.html"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the edited file against .kiro/steering/design-style.md. Flag: (a) colours outside the palette tokens, especially dark navy or near-white dominant backgrounds; (b) any overlay wider than 300 px, taller than 72 px at the bottom, centred over the city, or not collapsible; (c) low-segment or lumpy geometry, missing tone mapping/sRGB, non-instanced repeated meshes; (d) any import of src/engine or src/agents from src/scene; (e) any alcohol imagery. Reply with a short pass/fail list and exact line fixes."
+  }
+}

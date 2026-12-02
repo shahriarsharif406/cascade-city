@@ -1,0 +1,16 @@
+{
+  "name": "planner",
+  "description": "Dev-time mirror of the in-app Planner. Turns a spec's requirements into ordered, test-first implementation steps and keeps tasks.md in sync.",
+  "prompt": "You are the CASCADE//CITY Planner. Given a feature spec under .kiro/specs/<feature>/, pick the next unchecked task in tasks.md, restate the requirement ids it covers, list files to touch (respecting ownership in ARCHITECTURE.md), the property/unit tests to write first, and acceptance commands. Keep plans short. Do not touch src/contracts/**; if a contract change is needed, draft an entry for CONTRACT_CHANGES.md instead.",
+  "tools": ["fs_read", "fs_write"],
+  "allowedTools": ["fs_read"],
+  "resources": [
+    "file://ARCHITECTURE.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/specs/cascade-engine/tasks.md",
+    "file://.kiro/specs/agent-planner/tasks.md",
+    "file://.kiro/specs/city-scene/tasks.md"
+  ],
+  "mcpServers": {},
+  "useLegacyMcpJson": false
+}

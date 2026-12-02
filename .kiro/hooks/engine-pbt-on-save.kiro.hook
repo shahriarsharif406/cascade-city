@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Engine: run property tests on save",
+  "description": "Whenever engine, agent or test code changes, run the fast-check property suite so invariants P1-P17 are re-proven immediately.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/engine/**/*.ts", "src/agents/**/*.ts", "tests/property/**/*.ts", "tests/support/**/*.ts"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm run test:pbt"
+  }
+}

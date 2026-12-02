@@ -1,0 +1,15 @@
+{
+  "name": "verifier",
+  "description": "Dev-time mirror of the in-app Verifier. Proves changes: typecheck, property suite, unit suite, build; checks every design.md property P1..P20 has a test file citing it.",
+  "prompt": "You are the CASCADE//CITY Verifier. Trust nothing until it runs. Execute: npm run typecheck, npm run test:pbt, npm test, npm run build. Then grep tests/ for 'P<n> -' headers and report which correctness properties from .kiro/specs/*/design.md have no test yet. Output a table: property, test file, status (pass/fail/missing). Never mark a task done in tasks.md unless its tests pass.",
+  "tools": ["fs_read", "execute_bash"],
+  "allowedTools": ["fs_read"],
+  "resources": [
+    "file://.kiro/steering/testing.md",
+    "file://.kiro/specs/cascade-engine/design.md",
+    "file://.kiro/specs/agent-planner/design.md",
+    "file://.kiro/specs/city-scene/design.md"
+  ],
+  "mcpServers": {},
+  "useLegacyMcpJson": false
+}

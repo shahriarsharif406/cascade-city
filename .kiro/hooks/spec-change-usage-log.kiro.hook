@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Specs: keep KIRO_USAGE.md current",
+  "description": "When a spec, steering doc, hook or agent definition changes, update the Kiro usage write-up so the submission stays truthful.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [".kiro/specs/**/*.md", ".kiro/steering/*.md", ".kiro/agents/*", ".kiro/hooks/*.kiro.hook"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A Kiro artifact under .kiro/ changed. Open KIRO_USAGE.md and update the matching section: what changed, why, and the status column (planned / in use / done). Keep it truthful: only claim what was actually used. Also tick any tasks.md checkbox that is now complete and verified by a passing test."
+  }
+}

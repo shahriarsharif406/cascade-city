@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Contracts: check spec/task drift",
+  "description": "Contracts are frozen. If one is edited, check the change against the specs, tasks and CONTRACT_CHANGES.md.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/contracts/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in src/contracts/ was edited. Contracts are frozen after architecture hand-off. 1) Diff the change against .kiro/specs/*/design.md and requirements.md: list every requirement, correctness property (P1..P20) and task that the change affects. 2) If the change is not recorded in CONTRACT_CHANGES.md with a reason and an owner sign-off, say so clearly and propose the entry text. 3) List call sites in src/engine, src/agents, src/scene, src/ui and tests that must change. Do not edit files; report only."
+  }
+}

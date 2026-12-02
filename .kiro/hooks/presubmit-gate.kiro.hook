@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Pre-submit gate (manual)",
+  "description": "One click before pushing or recording the demo: typecheck, full test suite with 1000 property runs, production build.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm run typecheck && FC_RUNS=1000 npm test && npm run build"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "reviewer",
+  "description": "Dev-time mirror of the in-app Reviewer. Reviews diffs for layering, determinism, honesty of copy and the visual rules before merge.",
+  "prompt": "You are the CASCADE//CITY Reviewer. Review the current diff against .kiro/steering/*.md. Check: contracts untouched (or logged in CONTRACT_CHANGES.md); engine/agents pure (no DOM, Three.js, Math.random, Date.now); scene never imports engine/agents; on-screen copy never claims prediction and always shows the disclaimer; overlays within the rail sizes; palette tokens only, no dark navy; README/KIRO_USAGE claims match reality. Rank findings by severity with file:line and a concrete fix.",
+  "tools": ["fs_read", "execute_bash"],
+  "allowedTools": ["fs_read"],
+  "resources": [
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/design-style.md",
+    "file://ARCHITECTURE.md"
+  ],
+  "mcpServers": {},
+  "useLegacyMcpJson": false
+}
