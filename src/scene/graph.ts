@@ -9,6 +9,7 @@ import {
 } from '../contracts';
 import { CrewLayer } from './crews';
 import { buildDepot } from './depot';
+import { Fabric } from './fabric';
 import { Fx } from './fx';
 import { KIND_BUILDERS } from './kinds';
 import type { KindCtx, Mats } from './kinds/util';
@@ -45,6 +46,7 @@ export class SceneGraph {
   readonly crews: CrewLayer;
   readonly routes: Routes;
   readonly terrain: TerrainResult;
+  readonly fabric: Fabric;
   readonly traffic: Traffic;
   readonly trees: TreeInst[];
   readonly mats: Mats;
@@ -74,11 +76,18 @@ export class SceneGraph {
     this.root.add(this.sky.dome, this.sky.sun, this.sky.sun.target, this.sky.hemi);
     this.root.fog = this.sky.fog;
 
-    this.terrain = buildTerrain(city, this.field, this.cfg.groundSegments);
+    this.fabric = new Fabric(city, this.field, this.cfg);
+    this.root.add(this.fabric.group);
+    this.disposers.push(() => this.fabric.dispose());
+    const built = this.fabric.plan.built;
+    this.terrain = buildTerrain(city, this.field, this.cfg.groundSegments, built);
     this.root.add(this.terrain.group);
     this.syncWater();
 
-    this.trees = scatterTrees(city, this.field, { density: this.cfg.treeDensity, max: this.cfg.treeMax });
+    this.trees = [
+      ...scatterTrees(city, this.field, { density: this.cfg.treeDensity, max: this.cfg.treeMax, exclusion: built }),
+      ...this.fabric.plan.trees,
+    ];
     const trees = buildTrees(this.trees, this.cfg.shadows, this.cfg.treeDetail);
     this.root.add(trees.group);
     this.disposers.push(() => trees.dispose());
@@ -94,7 +103,7 @@ export class SceneGraph {
       if (node.kind !== 'district') {
         const r = Math.max(view.radius * 1.02, 4);
         const pad = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.06, 3.2, opts.quality === 'high' ? 40 : 24), this.mats.pad);
-        pad.position.y = -1.6 + 0.12;
+        pad.position.y = -1.6 + 0.2;
         pad.receiveShadow = true;
         pad.name = 'pad';
         view.group.add(pad);
@@ -132,7 +141,7 @@ export class SceneGraph {
     this.root.add(this.crews.group);
     this.routes = new Routes(city.depot, posOf, (id) => this.views.get(id)?.height ?? 8);
     this.root.add(this.routes.group);
-    this.traffic = new Traffic(this.terrain.roads, this.cfg.cars, this.mats, city.seed);
+    this.traffic = new Traffic([...this.terrain.roads, ...this.fabric.plan.trafficRoutes], this.cfg.cars, this.mats, city.seed);
     this.root.add(this.traffic.mesh);
     this.disposers.push(
       () => this.terrain.dispose(), () => this.links.dispose(), () => this.fx.dispose(), () => this.crews.dispose(),
@@ -315,6 +324,7 @@ export class SceneGraph {
     this.crews.update(dt, t);
     this.routes.update(t);
     this.sky.update(t);
+    this.fabric.update(dt, t, this.views);
     this.traffic.update(dt);
     const wu = this.terrain.waterUniforms['uTime'];
     if (wu) wu.value = t;

@@ -15,6 +15,9 @@ const MEADOW_LIGHT = new THREE.Color(0xb7d46a);
 const MEADOW_DEEP = new THREE.Color(0x5e9a48);
 const BANK_LUSH = new THREE.Color(0x4fa35a);
 const HILL_TOP = new THREE.Color(0xa7c25f);
+const TOWN_EARTH = new THREE.Color(0xd2c29c);
+const ROCK = new THREE.Color(0xb9a58a);
+const SNOW = new THREE.Color(0xf7f2e8);
 const TMP = new THREE.Color();
 
 const GROUND_FARM_GLSL = /* glsl */ `
@@ -63,7 +66,7 @@ export interface TerrainResult {
   dispose(): void;
 }
 
-export function buildGround(city: CityGraph, field: TerrainField, segments: number): THREE.Mesh {
+export function buildGround(city: CityGraph, field: TerrainField, segments: number, built?: (x: number, z: number) => boolean): THREE.Mesh {
   const size = city.extent * 6.4;
   const geo = new THREE.PlaneGeometry(size, size, segments, segments);
   geo.rotateX(-Math.PI / 2);
@@ -111,6 +114,11 @@ export function buildGround(city: CityGraph, field: TerrainField, segments: numb
       const patch = smoothstep(0.4, 0.52, fbm(x * 0.008 + 3.1, z * 0.008, seed + 77, 2));
       farm[i] = ring * open * flat * awayRiver * patch;
     }
+    // under the town: warm paved earth instead of meadow (any gap between lots reads as yard / lane, not field)
+    if (built && built(x, z)) TMP.lerp(TOWN_EARTH, 0.78);
+    // mountains: bare rock above the tree line, snow caps on the highest peaks
+    TMP.lerp(ROCK, smoothstep(44, 70, h) * 0.85);
+    TMP.lerp(SNOW, smoothstep(78, 96, h));
     colors[i * 3] = TMP.r;
     colors[i * 3 + 1] = TMP.g;
     colors[i * 3 + 2] = TMP.b;
@@ -222,10 +230,10 @@ void main(){
   #include <fog_fragment>
 }`;
 
-export function buildTerrain(city: CityGraph, field: TerrainField, segments: number): TerrainResult {
+export function buildTerrain(city: CityGraph, field: TerrainField, segments: number, built?: (x: number, z: number) => boolean): TerrainResult {
   const group = new THREE.Group();
   group.name = 'terrain';
-  group.add(buildGround(city, field, segments));
+  group.add(buildGround(city, field, segments, built));
   const waterUniforms: Record<string, THREE.IUniform> = {};
   const disposables: { dispose(): void }[] = [];
 

@@ -32,6 +32,8 @@ export interface SceneExtras {
   onPerf(cb: (fps: number) => void): Unsubscribe;
   /** Test/debug hook: the scene graph (null before mount). */
   debugGraph(): SceneGraph | null;
+  /** Test/debug hook: jump the camera to an orbit pose (radians). */
+  debugPose(az: number, polar: number, dist: number, tx: number, ty: number, tz: number): void;
 }
 export type Scene3D = SceneAPI & SceneExtras;
 
@@ -341,6 +343,7 @@ export function createScene(): Scene3D {
       return () => perfCbs.delete(cb);
     },
     debugGraph: () => graph,
+    debugPose: (az, polar, dist, tx, ty, tz) => rig?.jump(az, polar, dist, tx, ty, tz),
   };
   return api;
 }

@@ -55,13 +55,19 @@ export class CameraRig {
   }
 
   overviewPose(): Pose {
-    return { az: OVERVIEW_AZ, polar: 1.21, dist: this.extent * 1.52, tx: 0, ty: 4, tz: 4 };
+    return { az: OVERVIEW_AZ, polar: 1.12, dist: this.extent * 1.95, tx: 0, ty: 2, tz: 10 };
   }
 
   private poseNow(): Pose {
     this.off.copy(this.camera.position).sub(this.controls.target);
     this.sph.setFromVector3(this.off);
     return { az: this.sph.theta, polar: this.sph.phi, dist: this.sph.radius, tx: this.controls.target.x, ty: this.controls.target.y, tz: this.controls.target.z };
+  }
+
+  /** Debug/test hook: jump to a pose (azimuth/polar in radians). */
+  jump(az: number, polar: number, dist: number, tx: number, ty: number, tz: number): void {
+    this.cancel();
+    this.setPose({ az, polar, dist, tx, ty, tz }, true);
   }
 
   private setPose(p: Pose, immediate = false): void {
@@ -143,7 +149,7 @@ export class CameraRig {
     switch (shot) {
       case 'reveal': {
         // low, wide orbit-in from across the river that settles into a framed overview
-        const start: Pose = { az: OVERVIEW_AZ + 1.9, polar: 1.4, dist: this.extent * 2.5, tx: 0, ty: 4, tz: 0 };
+        const start: Pose = { az: OVERVIEW_AZ + 1.9, polar: 1.43, dist: this.extent * 2.9, tx: 0, ty: 6, tz: 0 };
         this.setPose(start, true);
         const end = this.overviewPose();
         return this.go({ ...end, dist: end.dist * 0.94 }, 5600);

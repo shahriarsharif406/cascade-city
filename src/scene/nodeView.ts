@@ -115,7 +115,8 @@ export class NodeView {
     this.group.add(this.pick);
 
     // ground ring / gauge
-    const outer = this.radius * 1.2, inner = outer - Math.max(0.9, this.radius * 0.1);
+    const ringR = node.kind === 'district' ? 7.8 : this.radius; // district cores: the ring hugs the market square
+    const outer = ringR * 1.2, inner = outer - Math.max(0.9, ringR * 0.1);
     this.ringMat = glowMaterial(RING_VERT, RING_FRAG, {
       uColor: { value: new THREE.Color(HEX.turquoise) }, uFill: { value: 1 }, uOpacity: { value: 0.35 }, uTime: { value: 0 },
       uPulse: { value: 0 }, uSweep: { value: 0 }, uInner: { value: inner }, uOuter: { value: outer }, uHi: { value: 0 },

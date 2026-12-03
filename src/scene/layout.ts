@@ -25,8 +25,9 @@ export const KIND_REF: Readonly<Record<NodeKind, { readonly radius: number; read
 
 export function nodeScale(node: CityNode): number {
   if (node.kind === 'district') return 1;
-  const s = node.footprint / KIND_REF[node.kind].radius;
-  return Math.min(2.4, Math.max(0.55, Number.isFinite(s) ? s : 1));
+  // infrastructure is drawn a little oversized so it stays legible inside the dense town
+  const s = (node.footprint / KIND_REF[node.kind].radius) * 1.3;
+  return Math.min(2.9, Math.max(0.75, Number.isFinite(s) ? s : 1));
 }
 export function nodeHeight(node: CityNode): number {
   return node.kind === 'district' ? KIND_REF.district.height : KIND_REF[node.kind].height * nodeScale(node);
@@ -126,6 +127,8 @@ export interface TerrainField {
   /** Half-width where the carved bed meets WATER_LEVEL (waterline). */
   readonly waterHalf: number;
   readonly roadPolys: readonly (readonly Vec2[])[];
+  /** Flat-topped castle hill (decorative). */
+  readonly castle: { readonly x: number; readonly z: number; readonly r0: number; readonly r1: number; readonly h: number };
   heightAt(x: number, z: number): number;
   riverDist(x: number, z: number): number;
   roadDist(x: number, z: number): number;
@@ -142,6 +145,29 @@ export function createTerrainField(city: CityGraph): TerrainField {
   const riverHalf = Math.max(2, t.waterWidth / 2);
   const seed = deriveSeed(city.seed, 'hills');
   const riverDist = (x: number, z: number) => (riverPoly.length ? distToPolyline(x, z, riverPoly) : 1e9);
+  // castle hill: the free spot (far from every node, the river and the map edge) best placed to overlook the town
+  const castle = { x: 0, z: 0, r0: 19, r1: 48, h: 17 };
+  {
+    let best = -1;
+    for (let k = 0; k < 96; k++) {
+      const ang = (k / 96) * Math.PI * 2;
+      for (const rr of [0.62, 0.78, 0.92]) {
+        const x = Math.cos(ang) * extent * rr * 1.08, z = Math.sin(ang) * extent * rr * 1.08;
+        let nd = 1e9;
+        for (const n of city.nodes) nd = Math.min(nd, Math.hypot(x - n.position.x, z - n.position.z) - nodeRadius(n));
+        nd = Math.min(nd, Math.hypot(x - city.depot.x, z - city.depot.z) - 16);
+        for (const pk of city.terrain.parks) nd = Math.min(nd, Math.hypot(x - pk.center.x, z - pk.center.z) - pk.radius);
+        const rd = riverPoly.length ? distToPolyline(x, z, riverPoly) - riverHalf : 90;
+        const score = Math.min(nd, 70) + Math.min(rd, 60) * 0.8 + (z > 0 ? 12 : 0);
+        if (nd > 44 && rd > 34 && score > best) {
+          best = score;
+          castle.x = x;
+          castle.z = z;
+        }
+      }
+    }
+    if (best < 0) { castle.x = -extent * 0.95; castle.z = extent * 0.4; }
+  }
   const roadDist = (x: number, z: number) => {
     let best = 1e9;
     for (const r of roadPolys) best = Math.min(best, distToPolyline(x, z, r));
@@ -150,9 +176,13 @@ export function createTerrainField(city: CityGraph): TerrainField {
   const heightAt = (x: number, z: number): number => {
     const r = Math.hypot(x, z);
     const hillMask = smoothstep(extent * 1.15, extent * 2.4, r);
-    let h = hillMask * (fbm(x * 0.0045, z * 0.0045, seed, 3) * 58 + fbm(x * 0.02, z * 0.02, seed + 5, 2) * 6 - 4);
+    let h = hillMask * (fbm(x * 0.0045, z * 0.0045, seed, 3) * 92 + fbm(x * 0.02, z * 0.02, seed + 5, 2) * 7 - 6);
     // gentle rolling inside the city: tiny, so buildings stay on a plane
     h += (1 - hillMask) * 0.0;
+    {
+      const dc = Math.hypot(x - castle.x, z - castle.z);
+      h += castle.h * (1 - smoothstep(castle.r0, castle.r1, dc));
+    }
     if (riverPoly.length) {
       const d = riverDist(x, z);
       const bank = 1 - smoothstep(riverHalf * 0.55, riverHalf + 12, d);
@@ -169,7 +199,7 @@ export function createTerrainField(city: CityGraph): TerrainField {
     else hi = mid;
   }
   const waterHalf = riverPoly.length ? hi : 0;
-  return { extent, riverPoly, riverHalf, waterHalf, roadPolys, heightAt, riverDist, roadDist };
+  return { extent, riverPoly, riverHalf, waterHalf, roadPolys, castle, heightAt, riverDist, roadDist };
 }
 
 // ---------- trees ----------
@@ -188,6 +218,8 @@ export interface TreeOptions {
   readonly density: number;
   /** Hard cap. */
   readonly max: number;
+  /** Extra exclusion (e.g. the built-up town fabric). Return true to reject a position. */
+  readonly exclusion?: (x: number, z: number) => boolean;
 }
 
 /** Clearance (world units) trees keep from a node centre = its pick/footprint radius + margin. */
@@ -210,6 +242,7 @@ export function scatterTrees(city: CityGraph, field: TerrainField, opts: TreeOpt
   const push = (x: number, z: number, scale: number, speciesBias: number) => {
     if (out.length >= opts.max) return;
     if (treeBlocked(city, field, x, z)) return;
+    if (opts.exclusion?.(x, z)) return;
     const sp = rng.next() < speciesBias ? 1 : rng.next() < 0.22 ? 2 : 0;
     out.push({ x, y: field.heightAt(x, z), z, s: scale * rng.range(0.8, 1.3), rot: rng.range(0, Math.PI * 2), species: sp as 0 | 1 | 2, tint: rng.next() });
   };

@@ -127,7 +127,7 @@ export function makeBuildingMaterial(base = 0xffffff, glass = 0x2f93a3, cellW = 
 
 /** Road ribbon material: asphalt + dashed centre line + edge lines (uv.x = metres along, uv.y = 0..1 across). */
 export function makeRoadMaterial(): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ color: 0x6d6864, roughness: 0.92, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ color: 0x9a9084, roughness: 0.92, metalness: 0 });
   m.polygonOffset = true;
   m.polygonOffsetFactor = -2;
   m.polygonOffsetUnits = -2;
