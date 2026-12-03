@@ -9,7 +9,7 @@
 
 > Illustrative simulation of a synthetic city. Not a prediction or an operational tool.
 
-**Live demo:** https://YOUR-GITHUB-USER.github.io/cascade-city/ _(placeholder: replace after the first Pages deploy)_
+**Live demo:** https://shahriarsharif406.github.io/cascade-city/
 **Demo video:** _(placeholder: YouTube link)_
 
 ![City reveal](screenshots/01_reveal.png)
