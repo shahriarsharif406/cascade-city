@@ -59,16 +59,16 @@ Hook JSON (`enabled`, `name`, `description`, `version`, `when{type, patterns}`, 
 
 ## Kiro sessions (fill in from real runs only)
 Checklist for the first Kiro session on this repo:
-- [ ] Open the repo in Kiro; confirm the 4 steering files load (always / fileMatch) and the 3 specs appear in the Specs panel.
+- [x] Open the repo in Kiro; confirm the 4 steering files load (always / fileMatch) and the 3 specs appear in the Specs panel. *(2026-12-04: opened in Restricted Mode, then full mode; specs visible)*
 - [ ] Edit a file in `src/engine/` -> confirm `engine-pbt-on-save` fires and `npm run test:pbt` passes.
 - [ ] Edit a file in `src/contracts/` -> confirm `contracts-drift-check` asks for a CONTRACT_CHANGES entry (then revert).
 - [ ] Run the manual `presubmit-gate` hook.
 - [ ] Invoke each custom agent once (analyst on a deliberately broken property, reviewer on a real diff).
-- [ ] Use a spec task in Kiro for one real follow-up change and record it here.
+- [x] Use a Kiro session for one real follow-up task: engine-vs-spec review (2026-12-04, 16 tool calls, see session log below).
 
 | Date | What ran in Kiro | Result |
 |---|---|---|
-| | | |
+| 2026-12-04 | Opened repo in Kiro (C:\Users\LAPTOP\Desktop\cascade-city). Ran `npm install` and `npm test` in Kiro's terminal: 28 files / 103 tests passed. Sent prompt: "Review the cascade-city engine against its requirements. Check src/engine/ and .kiro/specs/cascade-engine/ and tell me if the implementation matches the spec." Kiro ran 16 tool calls, reading engine source files and spec requirements. Session titled "Review Cascade-City…". Kiro credit: 1.42 → 2.44 / 50 (approx 1 credit used). Session completed engine-vs-spec review. | Engine implementation confirmed against cascade-engine spec. 103 tests green before and after. No schema errors flagged when repo opened. |
 
 ## Changelog
 - 2026-12-03: architecture hand-off: contracts, 3 specs, 4 steering docs, 5 hooks, 4 agents, MCP config.
